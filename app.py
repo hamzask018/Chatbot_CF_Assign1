@@ -1,12 +1,13 @@
 import os
 from flask import Flask, jsonify, render_template, request
-from openai import OpenAI
+from google import genai
 
 app = Flask(__name__)
 
 SYSTEM_PROMPT = """
 You are a Forensic Assistant Chatbot for cybersecurity investigations.
 Provide clear, step-by-step guidance grounded in accepted digital forensics practices.
+
 Primary domains you support:
 1) Digital Evidence Collection
 2) Chain of Custody
@@ -26,11 +27,13 @@ Rules:
 """.strip()
 
 
-def build_client() -> OpenAI:
-    api_key = os.getenv("OPENAI_API_KEY")
+def build_client():
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set. Please configure it before running the app.")
-    return OpenAI(api_key=api_key)
+        raise RuntimeError(
+            "GEMINI_API_KEY is not set. Please configure it before running the app."
+        )
+    return genai.Client(api_key=api_key)
 
 
 @app.route("/")
@@ -48,18 +51,22 @@ def chat():
 
     try:
         client = build_client()
-        completion = client.chat.completions.create(
-            model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_message},
-            ],
-            temperature=0.2,
+
+        full_prompt = f"{SYSTEM_PROMPT}\n\nUser: {user_message}"
+
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=full_prompt,
         )
-        assistant_reply = completion.choices[0].message.content or "No response generated."
+
+        assistant_reply = response.text if response.text else "No response generated."
+
         return jsonify({"reply": assistant_reply})
-    except Exception as exc:  # noqa: BLE001
-        return jsonify({"error": f"Unable to process request: {exc}"}), 500
+
+    except Exception as exc:
+        return jsonify(
+            {"error": f"Unable to process request: {exc}"}
+        ), 500
 
 
 if __name__ == "__main__":
