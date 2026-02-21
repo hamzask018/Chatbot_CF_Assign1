@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forensic Assistant Chatbot</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <h1>Forensic Assistant Chatbot</h1>
+      <p>
+        Professional support for digital investigations: evidence handling, malware triage,
+        log analysis, and cybercrime procedures.
+      </p>
+    </header>
+
+    <section class="topics">
+      <h2>Supported Domains</h2>
+      <ul>
+        <li>Digital Evidence Collection</li>
+        <li>Chain of Custody</li>
+        <li>Email Forensics</li>
+        <li>Disk Imaging</li>
+        <li>Malware Analysis</li>
+        <li>Log Analysis</li>
+        <li>Legal Procedures in Cybercrime</li>
+      </ul>
+    </section>
+
+    <section class="chat-panel">
+      <div id="chatWindow" class="chat-window" aria-live="polite"></div>
+
+      <form id="chatForm" class="chat-form">
+        <label for="messageInput">Ask a forensic investigation question</label>
+        <textarea
+          id="messageInput"
+          name="message"
+          rows="4"
+          placeholder="Example: What are the proper chain-of-custody steps after seizing a suspect laptop?"
+          required
+        ></textarea>
+        <button type="submit">Send Query</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
